@@ -1,26 +1,11 @@
 [
   {
-    "id": "donor-001",
-    "name": "Arun Kumar",
-    "bloodGroup": "O+",
-    "city": "Chennai",
-    "role": "donor",
-    "available": true
-  },
-  {
-    "id": "donor-002",
-    "name": "Priya Nair",
-    "bloodGroup": "A+",
-    "city": "Coimbatore",
-    "role": "donor",
-    "available": true
-  },
-  {
-    "id": "req-001",
-    "name": "Karthik S",
-    "bloodGroup": "B+",
-    "city": "Salem",
-    "role": "recipient",
-    "available": true
+    "id": "demo-1",
+    "name": "Demo Donor",
+    "blood_group": "O+",
+    "district": "Namakkal",
+    "area": "Tiruchengode",
+    "available": true,
+    "status": "approved"
   }
 ]

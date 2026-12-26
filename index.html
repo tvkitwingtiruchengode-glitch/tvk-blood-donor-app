@@ -1,86 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TVK Blood Donor App</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <header>
-    <h1>TVK Blood Donor</h1>
-    <p>Find Donors &amp; Post Blood Requests</p>
-  </header>
-
-  <main>
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="list-view">Directory</button>
-      <button class="tab-btn" data-tab="profile-view">Add / Request</button>
-    </div>
-
-    <section id="list-view" class="view active">
-      <div class="filters">
-        <select id="role-filter">
-          <option value="all">All (Donors &amp; Recipients)</option>
-          <option value="donor">Donors Only</option>
-          <option value="recipient">Recipients Only</option>
-        </select>
-
-        <select id="blood-filter">
-          <option value="all">All Blood Groups</option>
-          <option value="A+">A+</option>
-          <option value="A-">A-</option>
-          <option value="B+">B+</option>
-          <option value="B-">B-</option>
-          <option value="AB+">AB+</option>
-          <option value="AB-">AB-</option>
-          <option value="O+">O+</option>
-          <option value="O-">O-</option>
-        </select>
-
-        <input type="text" id="city-search" placeholder="Search city..." />
-      </div>
-
-      <div id="cards-container" class="cards"></div>
-    </section>
-
-    <section id="profile-view" class="view">
-      <form id="donor-form">
-        <label>Name
-          <input type="text" id="name" required placeholder="Enter full name" />
-        </label>
-
-        <label>Role
-          <select id="role" required>
-            <option value="donor">Blood Donor</option>
-            <option value="recipient">Blood Recipient (Request)</option>
-          </select>
-        </label>
-
-        <label>Blood Group
-          <select id="bloodGroup" required>
-            <option value="O+">O+</option>
-            <option value="O-">O-</option>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-          </select>
-        </label>
-
-        <label>City
-          <input type="text" id="city" required placeholder="e.g., Tiruchengode, Salem" />
-        </label>
-
-        <button type="submit" class="primary-btn">Save Entry</button>
-        <p id="form-status" class="status-msg"></p>
-      </form>
-      <p class="privacy-note">Mobile numbers are never displayed publicly in the listing.</p>
-    </section>
-  </main>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c62828"><title>TVK Blood Donor | Tiruchengode</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="hero"><div class="brand-mark">♥</div><h1>TVK Blood Donor</h1><p>Tiruchengode Constituency • Donate Blood, Save Lives</p><div class="hero-note">A community blood donor directory and emergency request network</div></header>
+<main>
+<section class="stats" aria-label="Community statistics"><article><strong id="donor-count">—</strong><span>Approved donors</span></article><article><strong id="request-count">—</strong><span>Open requests</span></article></section>
+<nav class="tabs"><button class="tab-btn active" data-tab="directory-view">Donor Directory</button><button class="tab-btn" data-tab="request-view">Emergency Request</button><button class="tab-btn" data-tab="register-view">Register</button><button class="tab-btn" data-tab="admin-view">Admin</button></nav>
+<section id="directory-view" class="view active"><div class="section-heading"><div><h2>Find blood donors</h2><p>Search approved donors in the constituency.</p></div></div><div class="filters"><select id="blood-filter"><option value="all">All blood groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><select id="district-filter"><option value="all">All districts</option><option value="Namakkal">Namakkal</option><option value="Salem">Salem</option><option value="Erode">Erode</option><option value="Other">Other</option></select><input id="area-search" placeholder="Search town / area / village" autocomplete="off"></div><div id="donor-cards" class="cards"><p class="muted">Loading donors…</p></div></section>
+<section id="request-view" class="view"><div class="section-heading"><div><h2>Emergency blood requests</h2><p>Contact the requester or share an urgent requirement.</p></div></div><div id="request-cards" class="cards"><p class="muted">Loading requests…</p></div></section>
+<section id="register-view" class="view"><div class="section-heading"><div><h2>Join the donor network</h2><p>Donor registrations are reviewed before appearing publicly.</p></div></div><form id="donor-form" class="panel"><label>Full name<input id="donor-name" required maxlength="80" autocomplete="name"></label><label>Mobile / WhatsApp number<input id="donor-phone" type="tel" inputmode="tel" required pattern="[+]?[0-9 ]{10,15}" placeholder="10-digit mobile number"></label><div class="two-col"><label>Blood group<select id="donor-blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label><label>District<select id="donor-district" required><option value="Namakkal">Namakkal</option><option value="Salem">Salem</option><option value="Erode">Erode</option><option value="Other">Other</option></select></label></div><label>Town / area / village<input id="donor-area" required maxlength="100" placeholder="e.g. Tiruchengode, Elachipalayam"></label><label class="check"><input id="donor-available" type="checkbox" checked> I am currently available to donate.</label><label class="check"><input id="donor-consent" type="checkbox" required> I agree to share my name, blood group, area and WhatsApp contact with people seeking blood.</label><button class="primary" type="submit">Submit donor registration</button><p id="donor-status" class="form-status" role="status"></p></form></section>
+<section id="admin-view" class="view"><div class="section-heading"><div><h2>Admin dashboard</h2><p>Authorized administrators only.</p></div></div><form id="admin-login" class="panel"><label>Admin email<input id="admin-email" type="email" required autocomplete="username"></label><label>Password<input id="admin-password" type="password" required autocomplete="current-password"></label><button class="primary">Sign in</button><p id="admin-status" class="form-status" role="status"></p></form><div id="admin-panel" hidden><div class="admin-top"><h3>Pending donor registrations</h3><button id="admin-logout" class="secondary">Sign out</button></div><div id="pending-donors" class="cards"></div><h3 class="admin-subhead">Blood requests awaiting review</h3><div id="pending-requests" class="cards"></div><h3 class="admin-subhead">Approved / active records</h3><div id="active-records" class="cards"></div></div></section>
+<footer><p>TVK Blood Donor • Tiruchengode Constituency</p><small>For genuine medical emergencies, contact the hospital and local blood bank directly. Donor availability is not guaranteed.</small></footer>
+</main><script src="app.js"></script></body></html>

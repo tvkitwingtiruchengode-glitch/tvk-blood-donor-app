@@ -1,34 +1,61 @@
-
 <!doctype html>
 <html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c62828">
+  <meta name="theme-color" content="#7d001b">
+  <meta name="description" content="TVK Blood Donor directory and emergency blood request network for Tiruchengode Constituency.">
 
   <title>TVK Blood Donor | Tiruchengode</title>
+  <link rel="icon" type="image/png" href="assets/tvk-emblem.png">
 
-  <link rel="stylesheet" href="style.css?v=20261227">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261227c">
 </head>
 
 <body>
 
-  <!-- HEADER -->
+  <!-- TVK BRANDED HERO HEADER -->
   <header class="hero">
+    <div class="hero-inner">
 
-    <div class="brand-mark">♥</div>
+      <div class="tvk-banner">
+        <div class="emblem-ring">
+          <img
+            src="assets/tvk-emblem.png"
+            alt="TVK Tiruchengode Emblem"
+            width="112"
+            height="112"
+          >
+        </div>
 
-    <h1>TVK Blood Donor</h1>
+        <p class="tamil-title">
+          தமிழக வெற்றி கழகம்<br>
+          <span>(தவெக)</span>
+        </p>
 
-    <p>
-      Tiruchengode Constituency • Donate Blood, Save Lives
-    </p>
+        <p class="tamil-subtitle">
+          சுகாதாரத்துறை அமைச்சர் &amp; திருச்செங்கோடு<br>
+          சட்டமன்ற உறுப்பினர்
+        </p>
+      </div>
 
-    <div class="hero-note">
-      A community blood donor directory and emergency request network
+      <div class="hero-divider" aria-hidden="true"></div>
+
+      <div class="app-brand">
+        <h1>TVK Blood Donor</h1>
+        <p class="hero-sub">
+          Tiruchengode Constituency • <span class="nowrap">Donate Blood, Save Lives</span>
+        </p>
+        <p class="hero-note">
+          A community blood donor directory and emergency request network
+        </p>
+      </div>
+
     </div>
-
   </header>
 
   <main>
@@ -36,12 +63,12 @@
     <!-- COMMUNITY STATISTICS -->
     <section class="stats" aria-label="Community statistics">
 
-      <article>
+      <article class="stat-card">
         <strong id="donor-count">—</strong>
         <span>Approved donors</span>
       </article>
 
-      <article>
+      <article class="stat-card">
         <strong id="request-count">—</strong>
         <span>Open requests</span>
       </article>
@@ -49,21 +76,21 @@
     </section>
 
     <!-- NAVIGATION -->
-    <nav class="tabs">
+    <nav class="tabs" aria-label="Main navigation">
 
-      <button class="tab-btn active" data-tab="directory-view">
+      <button type="button" class="tab-btn active" data-tab="directory-view">
         Donor Directory
       </button>
 
-      <button class="tab-btn" data-tab="request-view">
+      <button type="button" class="tab-btn" data-tab="request-view">
         Emergency Request
       </button>
 
-      <button class="tab-btn" data-tab="register-view">
+      <button type="button" class="tab-btn" data-tab="register-view">
         Register
       </button>
 
-      <button class="tab-btn" data-tab="admin-view">
+      <button type="button" class="tab-btn" data-tab="admin-view">
         Admin
       </button>
 
@@ -81,7 +108,7 @@
 
       <div class="filters">
 
-        <select id="blood-filter">
+        <select id="blood-filter" aria-label="Filter by blood group">
           <option value="all">All blood groups</option>
           <option>A+</option>
           <option>A-</option>
@@ -93,7 +120,7 @@
           <option>O-</option>
         </select>
 
-        <select id="district-filter">
+        <select id="district-filter" aria-label="Filter by district">
           <option value="all">All districts</option>
           <option value="Namakkal">Namakkal</option>
           <option value="Salem">Salem</option>
@@ -103,8 +130,10 @@
 
         <input
           id="area-search"
+          type="search"
           placeholder="Search town / area / village"
           autocomplete="off"
+          aria-label="Search town, area, or village"
         >
 
       </div>
@@ -298,7 +327,7 @@
 
           <h3>Pending donor registrations</h3>
 
-          <button id="admin-logout" class="secondary">
+          <button id="admin-logout" type="button" class="secondary">
             Sign out
           </button>
 
@@ -336,7 +365,6 @@
 
   </main>
 
-  <!-- UPDATED JAVASCRIPT FILE -->
   <script src="app.js?v=20261227"></script>
 
 </body>

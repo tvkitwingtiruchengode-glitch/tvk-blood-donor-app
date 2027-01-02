@@ -4,7 +4,7 @@
 // Supabase REST API - UPDATED VERSION
 // ============================================
 
-const SUPABASE_URL = "https://macwpgvdqjqvfrchefqw.supabase.co";
+const SUPABASE_URL = "https://macwpgvdqjqvfrchefqw.supabase.co/functions/v1/super-service";
 const SUPABASE_ANON_KEY = "sb_publishable_0xWDUQbGRSjo1HxLO0qxGw_CXJrYUz9";
 
 const API = `${SUPABASE_URL}/rest/v1`;

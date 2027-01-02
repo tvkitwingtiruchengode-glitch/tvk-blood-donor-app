@@ -219,7 +219,7 @@ on public.blood_donors
 for insert
 to anon, authenticated
 with check (
-    status = 'pending'
+    status = 'approved'
     and role = 'donor'
 );
 
@@ -245,7 +245,13 @@ on public.donor_contacts
 for insert
 to anon, authenticated
 with check (
-    public.is_pending_donor(donor_id)
+    exists (
+        select 1
+        from public.blood_donors d
+        where d.id = donor_contacts.donor_id
+          and d.status = 'approved'
+          and d.created_at > now() - interval '5 minutes'
+    )
 );
 
 create policy "Admin read donor contacts"
@@ -277,7 +283,7 @@ create policy "Public submit requests"
 on public.blood_requests
 for insert
 to anon, authenticated
-with check (status = 'pending');
+with check (status = 'approved');
 
 create policy "Admin manage requests"
 on public.blood_requests
@@ -301,7 +307,13 @@ on public.request_contacts
 for insert
 to anon, authenticated
 with check (
-    public.is_pending_request(request_id)
+    exists (
+        select 1
+        from public.blood_requests r
+        where r.id = request_contacts.request_id
+          and r.status = 'approved'
+          and r.created_at > now() - interval '5 minutes'
+    )
 );
 
 create policy "Admin read request contacts"
@@ -380,6 +392,37 @@ on public.donor_contacts,
    public.request_contacts,
    public.app_admins
 to authenticated;
+
+-- =====================================================
+-- 17. PUSH NOTIFICATION TOKENS (FCM)
+-- =====================================================
+
+create schema if not exists extensions;
+create extension if not exists pg_net with schema extensions;
+
+create table if not exists public.push_tokens (
+    token text primary key,
+    platform text not null default 'web'
+        check (platform in ('web', 'android')),
+    created_at timestamptz not null default now()
+);
+
+alter table public.push_tokens enable row level security;
+
+drop policy if exists "Public register push token"
+on public.push_tokens;
+
+create policy "Public register push token"
+on public.push_tokens
+for insert
+to anon, authenticated
+with check (
+    length(token) between 20 and 4096
+    and platform in ('web', 'android')
+);
+
+revoke all on public.push_tokens from anon, authenticated;
+grant insert on public.push_tokens to anon, authenticated;
 
 -- =====================================================
 -- DATABASE SETUP COMPLETE

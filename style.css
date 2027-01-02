@@ -195,12 +195,60 @@ main {
 }
 
 /* ============================================
+   PUSH ALERTS BAR
+   ============================================ */
+
+.alert-bar {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.alert-bar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alert-bar-text strong {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.alert-bar-text span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.action.approve-pill {
+  background: var(--maroon-mid);
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.action.approve-pill:disabled {
+  background: var(--green-bg);
+  color: var(--green);
+  cursor: default;
+  opacity: 1;
+}
+
+/* ============================================
    TABS / NAVIGATION
    ============================================ */
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 20px;
 }
@@ -517,16 +565,6 @@ label {
   color: var(--green);
 }
 
-.action.approve {
-  background: var(--green-bg);
-  color: var(--green);
-}
-
-.action.reject {
-  background: var(--rose-bg);
-  color: var(--maroon);
-}
-
 .status-pill {
   font-size: 11px;
   font-weight: 700;
@@ -536,35 +574,6 @@ label {
   color: var(--amber);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-/* ============================================
-   ADMIN
-   ============================================ */
-
-.admin-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 10px;
-}
-
-.admin-top h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.admin-subhead {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 22px 0 10px;
-}
-
-.secondary {
-  padding: 8px 13px;
-  box-shadow: var(--shadow-sm);
 }
 
 /* ============================================
@@ -619,6 +628,10 @@ footer small {
   .tabs {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
+  }
+
+  .tabs .tab-btn:last-child {
+    grid-column: 1 / -1;
   }
 
   .tab-btn {

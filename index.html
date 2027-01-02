@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261227c">
+  <link rel="stylesheet" href="style.css?v=20270102d">
 </head>
 
 <body>
@@ -65,7 +65,7 @@
 
       <article class="stat-card">
         <strong id="donor-count">—</strong>
-        <span>Approved donors</span>
+        <span>Blood donors</span>
       </article>
 
       <article class="stat-card">
@@ -73,6 +73,17 @@
         <span>Open requests</span>
       </article>
 
+    </section>
+
+    <!-- PUSH ALERTS -->
+    <section class="alert-bar" aria-label="Push notifications">
+      <div class="alert-bar-text">
+        <strong>Instant blood alerts</strong>
+        <span id="push-status">Get notified for new requests and donors.</span>
+      </div>
+      <button id="enable-push-btn" type="button" class="action approve-pill">
+        Enable Alerts
+      </button>
     </section>
 
     <!-- NAVIGATION -->
@@ -90,10 +101,6 @@
         Register
       </button>
 
-      <button type="button" class="tab-btn" data-tab="admin-view">
-        Admin
-      </button>
-
     </nav>
 
     <!-- DONOR DIRECTORY -->
@@ -102,7 +109,7 @@
       <div class="section-heading">
         <div>
           <h2>Find blood donors</h2>
-          <p>Search approved donors in the constituency.</p>
+          <p>Search blood donors in the constituency.</p>
         </div>
       </div>
 
@@ -169,7 +176,7 @@
         <div>
           <h2>Join the donor network</h2>
           <p>
-            Donor registrations are reviewed before appearing publicly.
+            Registered donors appear immediately in the directory.
           </p>
         </div>
       </div>
@@ -275,82 +282,6 @@
 
     </section>
 
-    <!-- ADMIN DASHBOARD -->
-    <section id="admin-view" class="view">
-
-      <div class="section-heading">
-        <div>
-          <h2>Admin dashboard</h2>
-          <p>Authorized administrators only.</p>
-        </div>
-      </div>
-
-      <form id="admin-login" class="panel">
-
-        <label>
-          Admin email
-
-          <input
-            id="admin-email"
-            type="email"
-            required
-            autocomplete="username"
-          >
-        </label>
-
-        <label>
-          Password
-
-          <input
-            id="admin-password"
-            type="password"
-            required
-            autocomplete="current-password"
-          >
-        </label>
-
-        <button class="primary" type="submit">
-          Sign in
-        </button>
-
-        <p
-          id="admin-status"
-          class="form-status"
-          role="status"
-        ></p>
-
-      </form>
-
-      <div id="admin-panel" hidden>
-
-        <div class="admin-top">
-
-          <h3>Pending donor registrations</h3>
-
-          <button id="admin-logout" type="button" class="secondary">
-            Sign out
-          </button>
-
-        </div>
-
-        <div id="pending-donors" class="cards"></div>
-
-        <h3 class="admin-subhead">
-          Blood requests awaiting review
-        </h3>
-
-        <div id="pending-requests" class="cards"></div>
-
-        <h3 class="admin-subhead">
-          Approved / active records
-        </h3>
-
-        <div id="active-records" class="cards"></div>
-
-      </div>
-
-    </section>
-
     <!-- FOOTER -->
     <footer>
 
@@ -365,7 +296,8 @@
 
   </main>
 
-  <script src="app.js?v=20261227"></script>
+  <script src="firebase-config.js?v=20270102i"></script>
+  <script src="app.js?v=20270102i"></script>
 
 </body>
 </html>

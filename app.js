@@ -4,15 +4,13 @@
 // Supabase REST API - UPDATED VERSION
 // ============================================
 
-const SUPABASE_URL = "https:macwpgvdqjqvfrchefqw.supabase.co";
+const SUPABASE_URL = "https://macwpgvdqjqvfrchefqw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_0xWDUQbGRSjo1HxLO0qxGw_CXJrYUz9";
 
 const API = `${SUPABASE_URL}/rest/v1`;
 
 let donors = [];
 let requests = [];
-let accessToken = SUPABASE_ANON_KEY;
-let isAdmin = false;
 
 const $ = id => document.getElementById(id);
 
@@ -36,7 +34,7 @@ function makeId() {
 function headers(extra = {}) {
   return {
     apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${accessToken}`,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     "Content-Type": "application/json",
     ...extra
   };
@@ -214,7 +212,7 @@ function renderDonors() {
         <span class="badge">${esc(donor.blood_group)}</span>
       </article>
     `).join('')
-    : '<div class="empty">No approved donors match these filters.</div>';
+    : '<div class="empty">No donors match these filters.</div>';
 }
 
 // ============================================
@@ -289,7 +287,7 @@ document.addEventListener('click', event => {
 });
 
 // ============================================
-// DONOR REGISTRATION
+// DONOR REGISTRATION (NO APPROVAL REQUIRED)
 // ============================================
 
 $('donor-form').addEventListener('submit', async event => {
@@ -315,19 +313,19 @@ $('donor-form').addEventListener('submit', async event => {
     area: $('donor-area').value.trim(),
     city: $('donor-area').value.trim(),
 
-    // Required by the current INSERT RLS policy
+    // Required by the INSERT RLS policy
     role: 'donor',
 
     available: $('donor-available').checked,
     whatsapp_consent: true,
-    status: 'pending'
+    status: 'approved'
   };
 
   submitButton.disabled = true;
   status.textContent = 'Submitting registration...';
 
   try {
-    // Step 1: Save donor information
+    // Step 1: Save donor information (published immediately)
     await api('blood_donors', {
       method: 'POST',
       headers: {
@@ -349,9 +347,10 @@ $('donor-form').addEventListener('submit', async event => {
     });
 
     event.target.reset();
+    await loadPublic();
 
     status.textContent =
-      'Registration successful! Your details are waiting for admin approval.';
+      'Registration successful! You are now listed in the donor directory.';
 
   } catch (error) {
     status.textContent =
@@ -522,7 +521,7 @@ requestPanel.innerHTML = `
   <label class="check">
     <input id="req-consent" type="checkbox" required>
     I confirm this is a genuine blood requirement and consent
-    to publish the request details after review.
+    to publish the request details immediately.
   </label>
 
   <button class="primary" type="submit">
@@ -565,7 +564,7 @@ requestPanel.addEventListener('submit', async event => {
     urgency: $('req-urgency').value,
     details: $('req-details').value.trim(),
     contact_name: $('req-name').value.trim(),
-    status: 'pending'
+    status: 'approved'
   };
 
   button.disabled = true;
@@ -592,9 +591,10 @@ requestPanel.addEventListener('submit', async event => {
     });
 
     event.target.reset();
+    await loadPublic();
 
     status.textContent =
-      'Blood request submitted successfully. Waiting for admin approval.';
+      'Blood request submitted successfully! It is now live in the list below.';
 
   } catch (error) {
     status.textContent =
@@ -606,255 +606,135 @@ requestPanel.addEventListener('submit', async event => {
 });
 
 // ============================================
-// ADMIN LOGIN
+// FIREBASE WEB PUSH NOTIFICATIONS
 // ============================================
 
-$('admin-login').addEventListener('submit', async event => {
-  event.preventDefault();
+function firebaseConfigured() {
+  const cfg = window.TVK_FIREBASE_CONFIG;
+  const vapid = window.TVK_FIREBASE_VAPID_KEY;
+  return Boolean(
+    cfg &&
+    cfg.apiKey &&
+    cfg.projectId &&
+    cfg.messagingSenderId &&
+    cfg.appId &&
+    vapid &&
+    !String(cfg.apiKey).startsWith('REPLACE_') &&
+    !String(vapid).startsWith('REPLACE_')
+  );
+}
 
-  const status = $('admin-status');
-  status.textContent = 'Signing in...';
+async function savePushToken(token, platform = 'web') {
+  const response = await fetch(`${API}/push_tokens`, {
+    method: 'POST',
+    headers: headers({ Prefer: 'return=minimal' }),
+    body: JSON.stringify({ token, platform })
+  });
 
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
-      {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          email: $('admin-email').value.trim(),
-          password: $('admin-password').value
-        })
-      }
-    );
-
+  // 409 means this token is already registered
+  if (!response.ok && response.status !== 409) {
     const raw = await response.text();
-    const data = raw ? JSON.parse(raw) : {};
-
-    if (!response.ok) {
-      throw new Error(
-        data.msg ||
-        data.message ||
-        data.error_description ||
-        'Invalid login'
-      );
-    }
-
-    accessToken = data.access_token;
-    isAdmin = true;
-
-    const loaded = await loadAdmin();
-
-    if (!loaded) {
-      accessToken = SUPABASE_ANON_KEY;
-      isAdmin = false;
-      throw new Error('Could not load admin records. Check admin permissions.');
-    }
-
-    $('admin-login').hidden = true;
-    $('admin-panel').hidden = false;
-
-    status.textContent = '';
-
-  } catch (error) {
-    status.textContent = error.message;
+    throw new Error(raw || `Failed to save push token (${response.status})`);
   }
-});
+}
 
-// ============================================
-// ADMIN LOGOUT
-// ============================================
+async function enableWebPush() {
+  const btn = $('enable-push-btn');
+  const status = $('push-status');
+  if (!btn || !status) return;
 
-$('admin-logout').addEventListener('click', () => {
-  accessToken = SUPABASE_ANON_KEY;
-  isAdmin = false;
+  if (!firebaseConfigured()) {
+    status.textContent = 'Add Firebase config & VAPID key in firebase-config.js first.';
+    return;
+  }
 
-  $('admin-login').hidden = false;
-  $('admin-panel').hidden = true;
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    status.textContent = 'Push notifications are not supported in this browser.';
+    return;
+  }
 
-  $('admin-password').value = '';
-  $('admin-status').textContent = 'Signed out.';
-});
+  btn.disabled = true;
+  btn.textContent = 'Enabling...';
+  status.textContent = 'Requesting notification permission...';
 
-// ============================================
-// LOAD ADMIN DATA
-// ============================================
-
-async function loadAdmin() {
   try {
-    const [pendingDonors, pendingRequests, approvedDonors,
-      approvedRequests, donorContacts, requestContacts] =
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      btn.disabled = false;
+      btn.textContent = 'Enable Alerts';
+      status.textContent = 'Notification permission was blocked.';
+      return;
+    }
+
+    const [{ initializeApp, getApps }, { getMessaging, getToken, onMessage }] =
       await Promise.all([
-
-        api('blood_donors?select=*&status=eq.pending&order=created_at.asc'),
-
-        api('blood_requests?select=*&status=eq.pending&order=created_at.asc'),
-
-        api('blood_donors?select=*&status=eq.approved&order=created_at.desc'),
-
-        api('blood_requests?select=*&status=eq.approved&order=created_at.desc'),
-
-        api('donor_contacts?select=donor_id,phone'),
-
-        api('request_contacts?select=request_id,phone')
+        import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js')
       ]);
 
-    const donorMap = Object.fromEntries(
-      (donorContacts || []).map(item => [item.donor_id, item.phone])
+    const app = getApps().length
+      ? getApps()[0]
+      : initializeApp(window.TVK_FIREBASE_CONFIG);
+
+    await navigator.serviceWorker.register(
+      './firebase-messaging-sw.js?v=20270102i'
     );
+    const registration = await navigator.serviceWorker.ready;
+    const messaging = getMessaging(app);
+    const token = await getToken(messaging, {
+      vapidKey: window.TVK_FIREBASE_VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
 
-    const requestMap = Object.fromEntries(
-      (requestContacts || []).map(item => [item.request_id, item.phone])
-    );
+    if (!token) {
+      throw new Error('Could not get FCM device token.');
+    }
 
-    $('pending-donors').innerHTML = pendingDonors.length
-      ? pendingDonors.map(donor =>
-          adminCard(donor, 'donor', false, donorMap[donor.id])
-        ).join('')
-      : '<div class="empty">No pending donor registrations.</div>';
+    await savePushToken(token, 'web');
+    localStorage.setItem('tvk_push_enabled', '1');
 
-    $('pending-requests').innerHTML = pendingRequests.length
-      ? pendingRequests.map(request =>
-          adminCard(request, 'request', false, requestMap[request.id])
-        ).join('')
-      : '<div class="empty">No pending blood requests.</div>';
+    btn.textContent = 'Alerts On';
+    btn.disabled = true;
+    status.textContent = 'You will receive alerts for new requests and donors.';
 
-    $('active-records').innerHTML = [
-      ...approvedDonors.map(donor =>
-        adminCard(donor, 'donor', true, donorMap[donor.id])
-      ),
-      ...approvedRequests.map(request =>
-        adminCard(request, 'request', true, requestMap[request.id])
-      )
-    ].join('') || '<div class="empty">No active records.</div>';
-
-    return true;
-
-  } catch (error) {
-    $('admin-status').textContent =
-      `Admin access error: ${error.message}`;
-
-    return false;
-  }
-}
-
-// ============================================
-// ADMIN CARD
-// ============================================
-
-function adminCard(item, type, active = false, phone = '') {
-  const donor = type === 'donor';
-
-  const digits = whatsappNumber(phone);
-
-  return `
-    <article class="card">
-      <div>
-        <h3>
-          ${esc(donor ? item.name : item.patient_name)}
-        </h3>
-
-        <p>
-          ${esc(item.blood_group)}
-          • ${esc(item.area || '')},
-          ${esc(item.district || '')}
-        </p>
-
-        <p>
-          ${donor
-            ? 'Donor registration'
-            : `${esc(item.hospital)} • ${esc(item.units)} unit(s) • ${esc(item.urgency)}`}
-        </p>
-
-        ${phone ? `
-          <p>Contact: ${esc(phone)}</p>
-
-          <div class="card-actions">
-            <a class="action" href="tel:${esc(phone)}">Call</a>
-
-            <a class="action whatsapp"
-              target="_blank"
-              rel="noopener"
-              href="https://wa.me/${digits}">
-              WhatsApp
-            </a>
-          </div>
-        ` : ''}
-
-        <div class="card-actions">
-
-          ${!active ? `
-            <button class="action approve"
-              data-admin-action="approve"
-              data-type="${type}"
-              data-id="${esc(item.id)}">
-              Approve
-            </button>
-          ` : ''}
-
-          <button class="action reject"
-            data-admin-action="reject"
-            data-type="${type}"
-            data-id="${esc(item.id)}">
-            ${active ? 'Remove' : 'Reject'}
-          </button>
-
-        </div>
-      </div>
-
-      <span class="status-pill">
-        ${active ? 'Approved' : 'Pending'}
-      </span>
-    </article>
-  `;
-}
-
-// ============================================
-// ADMIN APPROVE / REJECT
-// ============================================
-
-document.addEventListener('click', async event => {
-  const button = event.target.closest('[data-admin-action]');
-
-  if (!button || !isAdmin) return;
-
-  const table =
-    button.dataset.type === 'donor'
-      ? 'blood_donors'
-      : 'blood_requests';
-
-  const newStatus =
-    button.dataset.adminAction === 'approve'
-      ? 'approved'
-      : 'rejected';
-
-  button.disabled = true;
-
-  try {
-    await api(
-      `${table}?id=eq.${encodeURIComponent(button.dataset.id)}`,
-      {
-        method: 'PATCH',
-        headers: {
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify({
-          status: newStatus
-        })
+    onMessage(messaging, (payload) => {
+      const title = payload?.notification?.title || 'TVK Blood Donor Alert';
+      const body = payload?.notification?.body || '';
+      status.textContent = body ? `${title}: ${body}` : title;
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body, icon: 'assets/tvk-emblem.png' });
       }
-    );
-
-    await loadAdmin();
-    await loadPublic();
-
+      loadPublic();
+    });
   } catch (error) {
-    alert(`Could not update record: ${error.message}`);
-    button.disabled = false;
+    btn.disabled = false;
+    btn.textContent = 'Enable Alerts';
+    status.textContent = `Could not enable alerts: ${error.message}`;
   }
-});
+}
+
+// Also allow the Android WebView wrapper to pass a native FCM token
+window.registerAndroidPushToken = async (token) => {
+  if (!token) return;
+  try {
+    await savePushToken(String(token), 'android');
+  } catch (err) {
+    console.error('Android push token error:', err);
+  }
+};
+
+const pushBtn = $('enable-push-btn');
+if (pushBtn) {
+  pushBtn.addEventListener('click', enableWebPush);
+  if (
+    firebaseConfigured() &&
+    typeof Notification !== 'undefined' &&
+    Notification.permission === 'granted' &&
+    localStorage.getItem('tvk_push_enabled') === '1'
+  ) {
+    enableWebPush();
+  }
+}
 
 // ============================================
 // INITIAL APP LOAD
